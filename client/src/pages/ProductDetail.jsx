@@ -255,7 +255,7 @@ export default function ProductDetail() {
           <div className="mt-4 max-w-2xl space-y-3">
             {reviewError && <p className="text-sm text-red-600">{reviewError}</p>}
             {reviews.length === 0 && (
-              <p className="text-gray-500">No reviews yet. After you rent this product, you can rate it in My Rentals.</p>
+              <p className="text-gray-500">No reviews yet. After you rent this product, you can rate it in <b>My Rentals.</b></p>
             )}
 
             {reviews.map((r) => (
