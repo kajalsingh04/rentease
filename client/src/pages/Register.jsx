@@ -51,7 +51,7 @@ export default function Register() {
 
         <select name="role" value={form.role} onChange={handleChange} className={inputClass}>
           <option value="user">I want to rent products</option>
-          <option value="vendor">I am a vendor (I give products on rent)</option>
+          <option value="vendor">I am a vendor(I give products on rent)</option>
         </select>
 
         <button
