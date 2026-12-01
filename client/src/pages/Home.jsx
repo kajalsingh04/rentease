@@ -15,6 +15,7 @@ const categories = [
   { label: 'Chairs', type: 'chair', icon: 'chair' },
   { label: 'Refrigerators', type: 'fridge', icon: 'fridge' },
   { label: 'Washing Machines', type: 'washing machine', icon: 'washer' },
+  { label: 'TVs', type: 'tv', icon: 'tv' },
 ];
 
 const features = [
@@ -123,7 +124,7 @@ export default function Home() {
           <Link to="/products" className="text-sm font-medium text-brand hover:underline">View All →</Link>
         </div>
 
-        <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-7">
           {categories.map((c) => (
             <Link
               key={c.type}

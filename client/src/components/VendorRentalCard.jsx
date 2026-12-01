@@ -105,7 +105,17 @@ export default function VendorRentalCard({ rental, onChanged }) {
           </p>
         )}
       </div>
-
+      {rental.dispute?.status === 'open' && (
+        <p className="mt-3 text-sm bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-lg p-3">
+          The customer disputes the damage charge: {rental.dispute.reason}. The admin will decide. You can give the deposit
+          back after that.
+        </p>
+      )}
+      {rental.dispute?.status === 'resolved' && (
+        <p className="mt-3 text-sm bg-green-50 border border-green-200 text-green-800 rounded-lg p-3">
+          Dispute closed by the admin: {rental.dispute.resolution}
+        </p>
+      )}
       {extension?.status === 'pending' && (
         <div className="mt-3 bg-orange-50 border border-orange-200 rounded-lg p-3 text-sm">
           <p className="text-orange-800">
@@ -157,7 +167,7 @@ export default function VendorRentalCard({ rental, onChanged }) {
           </button>
         )}
 
-        {payment === 'paid' && ['returned', 'cancelled'].includes(rental.status) && (
+        {payment === 'paid' && ['returned', 'cancelled'].includes(rental.status) && rental.dispute?.status !== 'open' && (
           <button disabled={busy} onClick={() => send('payment', { paymentStatus: 'refunded' })} className={`${smallButton} border-gray-300`}>
             Mark deposit given back
           </button>

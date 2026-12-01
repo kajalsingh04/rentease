@@ -130,6 +130,12 @@ const paths = {
       <path d="M7 6h2M13 6h4" />
     </>
   ),
+  tv: (
+    <>
+      <rect x="2" y="5" width="20" height="13" rx="2" />
+      <path d="M8 21h8M12 18v3" />
+    </>
+  ),
 };
 
 export default function Icon({ name, size = 20, className = '' }) {

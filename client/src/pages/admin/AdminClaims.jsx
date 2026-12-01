@@ -6,16 +6,19 @@ function ClaimCard({ rental, onChanged }) {
   const [editing, setEditing] = useState(false);
   const [charge, setCharge] = useState(rental.damageCharge);
   const [note, setNote] = useState(rental.damageNote || '');
+  const [decision, setDecision] = useState('');
   const [error, setError] = useState('');
+
+  const dispute = rental.dispute?.status ? rental.dispute : null;
+  const isOpen = dispute?.status === 'open';
 
   const save = async (e) => {
     e.preventDefault();
     setError('');
     try {
-      await api.patch(`/admin/rentals/${rental._id}/damage`, {
-        damageCharge: Number(charge),
-        damageNote: note,
-      });
+      const body = { damageCharge: Number(charge), damageNote: note };
+      if (isOpen) body.resolution = decision; // the decision is shown to the customer
+      await api.patch(`/admin/rentals/${rental._id}/damage`, body);
       setEditing(false);
       onChanged();
     } catch (err) {
@@ -23,8 +26,10 @@ function ClaimCard({ rental, onChanged }) {
     }
   };
 
+  const inputClass = 'border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white';
+
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-4">
+    <div className="card p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="font-semibold">{rental.product?.name || 'Product removed'}</h3>
@@ -36,16 +41,41 @@ function ClaimCard({ rental, onChanged }) {
         <p className="text-xl font-bold text-red-600">{rupees(rental.damageCharge)}</p>
       </div>
 
-      <p className="text-sm text-gray-600 mt-2">Note: {rental.damageNote || 'no note'}</p>
+      <p className="text-sm text-gray-600 mt-2">Note of the vendor: {rental.damageNote || 'no note'}</p>
+
+      {isOpen && (
+        <div className="mt-3 bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm">
+          <p className="font-medium text-yellow-900">Open dispute ({formatDate(dispute.raisedAt)})</p>
+          <p className="text-yellow-800 mt-1">{dispute.reason}</p>
+        </div>
+      )}
+      {dispute?.status === 'resolved' && (
+        <div className="mt-3 bg-green-50 border border-green-200 rounded-lg p-3 text-sm">
+          <p className="font-medium text-green-900">Dispute closed ({formatDate(dispute.resolvedAt)})</p>
+          <p className="text-green-800 mt-1">Customer said: {dispute.reason}</p>
+          <p className="text-green-800 mt-1">Decision: {dispute.resolution}</p>
+        </div>
+      )}
 
       {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
 
       {editing ? (
         <form onSubmit={save} className="mt-3 grid sm:grid-cols-3 gap-2">
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note" className="border border-gray-300 rounded-lg px-3 py-2 text-sm sm:col-span-2" />
-          <input type="number" min="0" value={charge} onChange={(e) => setCharge(e.target.value)} required className="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+          {isOpen && (
+            <textarea
+              value={decision}
+              onChange={(e) => setDecision(e.target.value)}
+              placeholder="Your decision for the customer (required)"
+              required
+              maxLength={500}
+              rows={2}
+              className={`${inputClass} sm:col-span-3`}
+            />
+          )}
+          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Damage note" className={`${inputClass} sm:col-span-2`} />
+          <input type="number" min="0" value={charge} onChange={(e) => setCharge(e.target.value)} required aria-label="Damage charge" className={inputClass} />
           <div className="sm:col-span-3 flex gap-2">
-            <button className="bg-accent text-white text-sm px-3 py-1.5 rounded-lg">Save</button>
+            <button className="btn btn-sm">{isOpen ? 'Settle dispute' : 'Save'}</button>
             <button type="button" onClick={() => setEditing(false)} className="text-sm border border-gray-300 px-3 py-1.5 rounded-lg">
               Cancel
             </button>
@@ -53,7 +83,7 @@ function ClaimCard({ rental, onChanged }) {
         </form>
       ) : (
         <button onClick={() => setEditing(true)} className="mt-3 text-sm border border-gray-300 px-3 py-1.5 rounded-lg">
-          Resolve dispute (change charge)
+          {isOpen ? 'Decide the dispute' : 'Change charge'}
         </button>
       )}
     </div>
@@ -74,9 +104,16 @@ export default function AdminClaims() {
       .finally(() => setLoading(false));
   }, [refresh]);
 
+  const openCount = claims.filter((r) => r.dispute?.status === 'open').length;
+
   return (
     <div>
-      <h2 className="text-xl font-semibold mb-4">Damage claims</h2>
+      <h2 className="text-xl font-semibold mb-1">Damage claims and disputes</h2>
+      {!loading && (
+        <p className="text-sm text-gray-500 mb-4">
+          {openCount === 0 ? 'No open disputes.' : `${openCount} open ${openCount === 1 ? 'dispute' : 'disputes'} (shown first).`}
+        </p>
+      )}
 
       {loading && <p>Loading...</p>}
       {error && <p className="text-red-600">{error}</p>}

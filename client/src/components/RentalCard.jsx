@@ -3,6 +3,7 @@ import api, { getError } from '../api/axios';
 import { depositSummary, formatDate, paymentLabel, rupees, tomorrowISO } from '../utils/format';
 import Stars from './Stars';
 import StatusBadge from './StatusBadge';
+import DamageDispute from './DamageDispute';
 
 export default function RentalCard({ rental, onChanged }) {
   const [busy, setBusy] = useState(false);
@@ -128,7 +129,7 @@ export default function RentalCard({ rental, onChanged }) {
           </p>
         )}
       </div>
-
+      <DamageDispute rental={rental} onChanged={onChanged} />
       {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
       {message && <p className="text-sm text-green-600 mt-2">{message}</p>}
 
