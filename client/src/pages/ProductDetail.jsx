@@ -102,7 +102,7 @@ export default function ProductDetail() {
           )}
 
           {images.length > 0 ? (
-            <img src={images[activeImage] || images[0]} alt={product.name} className="flex-1 min-w-0 rounded-2xl w-full max-h-[460px] object-cover" />
+            <img src={images[activeImage] || images[0]} alt={product.name} className="flex-1 min-w-0 rounded-2xl w-full max-h-115 object-cover" />
           ) : (
             <div className="flex-1 h-72 bg-cream-dark rounded-2xl flex items-center justify-center font-display text-7xl text-brand/60">
               {product.name[0]}

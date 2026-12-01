@@ -86,7 +86,7 @@ export default function Home() {
   return (
     <div>
       {/* Hero */}
-      <section className="bg-gradient-to-b from-cream to-cream-dark/60">
+      <section className="bg-linear-to-b from-cream to-cream-dark/60">
         <div className="wrap pt-12 pb-8 grid md:grid-cols-2 gap-10 items-center">
           <div>
             <h1 className="text-4xl sm:text-5xl leading-[1.1] text-gray-900">
@@ -102,7 +102,7 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="h-[280px] md:h-[340px] rounded-3xl overflow-hidden shadow-sm">
+          <div className="h-70 md:h-85 rounded-3xl overflow-hidden shadow-sm">
             <HeroPicture />
           </div>
         </div>
