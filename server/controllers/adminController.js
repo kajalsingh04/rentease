@@ -41,32 +41,47 @@ export const changeRole = async (req, res) => {
   res.json({ message: `Role changed to ${role}` });
 };
 
-// Rentals that have a damage charge
+// Rentals that have a damage charge or a dispute. Open disputes come first.
 export const damageClaims = async (req, res) => {
-  const rentals = await Rental.find({ damageCharge: { $gt: 0 } })
+  const rentals = await Rental.find({
+    $or: [{ damageCharge: { $gt: 0 } }, { 'dispute.status': { $exists: true } }],
+  })
     .populate('product', 'name')
     .populate('user', 'name email phone')
     .sort({ updatedAt: -1 });
 
-  res.json(rentals);
+  const isOpen = (r) => Number(r.dispute?.status === 'open');
+  res.json([...rentals].sort((a, b) => isOpen(b) - isOpen(a)));
 };
 
-// Admin can fix the damage charge when there is a dispute
+const damageSchema = z.object({
+  damageCharge: z.number().nonnegative(),
+  damageNote: z.string().trim().optional(),
+  resolution: z.string().trim().max(500).optional(), // the decision for the customer
+});
+
+// Admin can fix the damage charge. When there is an open dispute, the admin must write the decision.
 export const updateDamage = async (req, res) => {
-  const data = z
-    .object({
-      damageCharge: z.number().nonnegative(),
-      damageNote: z.string().trim().optional(),
-    })
-    .parse(req.body);
+  const data = damageSchema.parse(req.body);
 
   const rental = await Rental.findById(req.params.id);
   if (!rental) throw new AppError('Rental not found', 404);
 
+  const hasOpenDispute = rental.dispute?.status === 'open';
+  if (hasOpenDispute && !data.resolution) {
+    throw new AppError('Please write your decision for the customer', 400);
+  }
+
   rental.damageCharge = data.damageCharge;
   if (data.damageNote !== undefined) rental.damageNote = data.damageNote;
-  await rental.save();
 
+  if (hasOpenDispute) {
+    rental.dispute.status = 'resolved';
+    rental.dispute.resolution = data.resolution;
+    rental.dispute.resolvedAt = new Date();
+  }
+
+  await rental.save();
   res.json(rental);
 };
 

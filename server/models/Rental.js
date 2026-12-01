@@ -63,6 +63,15 @@ const rentalSchema = new mongoose.Schema(
             type: Number,
             default: 0
         },
+
+        // The customer can dispute a damage charge. The admin decides.
+        dispute: {
+            reason: String,
+            status: { type: String, enum: ['open', 'resolved'] },
+            raisedAt: Date,
+            resolution: String, // the decision of the admin
+            resolvedAt: Date,
+        },
         // Payment. Only "pay on delivery" works now. Online payment can be added later.
         paymentMethod: { type: String, enum: ['pay_on_delivery', 'online'], default: 'pay_on_delivery' },
         paymentStatus: { type: String, enum: ['pending', 'paid', 'refunded'], default: 'pending' },

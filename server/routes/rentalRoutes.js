@@ -6,6 +6,7 @@ import {
   cancelRental,
   requestReturn,
   extendRental,
+  disputeDamage,
   updateStatus,
   updateSchedule,
   decideExtension,
@@ -21,6 +22,7 @@ router.get('/my', protect, myRentals);
 router.post('/:id/cancel', protect, cancelRental);
 router.post('/:id/request-return', protect, requestReturn);
 router.post('/:id/extend', protect, extendRental);
+router.post('/:id/dispute', protect, disputeDamage);
 
 // Vendor / Admin
 router.get('/vendor', protect, authorize('vendor', 'admin'), vendorRentals);

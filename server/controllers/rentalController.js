@@ -54,6 +54,10 @@ const decisionSchema = z.object({
   decision: z.enum(['approved', 'rejected']),
 });
 
+const disputeSchema = z.object({
+  reason: z.string().trim().min(10, 'Please explain the problem in at least 10 letters').max(500),
+});
+
 const paymentSchema = z.object({
   paymentStatus: z.enum(['paid', 'refunded']),
 });
@@ -205,6 +209,24 @@ export const extendRental = async (req, res) => {
   res.json(rental);
 };
 
+// Customer: say that a damage charge is not fair. The admin will decide.
+export const disputeDamage = async (req, res) => {
+  const { reason } = disputeSchema.parse(req.body ?? {});
+
+  const rental = await Rental.findById(req.params.id);
+  if (!rental || !rental.user.equals(req.user._id)) throw new AppError('Rental not found', 404);
+  if (rental.status !== 'returned' || !(rental.damageCharge > 0)) {
+    throw new AppError('You can dispute a damage charge only after the product is returned with a charge', 400);
+  }
+  if (rental.dispute?.status) throw new AppError('You already sent a dispute for this rental', 400);
+  if (rental.paymentStatus === 'refunded') throw new AppError('The deposit was already settled', 400);
+
+  rental.dispute = { reason, status: 'open', raisedAt: new Date() };
+  await rental.save();
+
+  res.json(rental);
+};
+
 // Vendor/Admin: move the rental to the next status
 export const updateStatus = async (req, res) => {
   const data = statusSchema.parse(req.body);
@@ -302,6 +324,9 @@ export const updatePayment = async (req, res) => {
   }
 
   if (paymentStatus === 'refunded') {
+    if (rental.dispute?.status === 'open') {
+      throw new AppError('There is an open dispute. The admin must decide first', 400);
+    }
     if (rental.paymentStatus !== 'paid') {
       throw new AppError('The deposit can be given back only after the payment was received', 400);
     }
