@@ -58,12 +58,12 @@ export default function Login() {
           disabled={busy}
           className="w-full bg-accent text-white py-2 rounded-lg hover:bg-accent-dark disabled:opacity-50"
         >
-          {busy ? 'Please wait....' : 'Login'}
+          {busy ? 'Please wait...' : 'Login'}
         </button>
       </form>
 
       <p className="text-sm text-gray-500 mt-4">
-        Don't have an account ?{' '}
+        Don't have an account?{' '}
         <Link to="/register" className="text-brand hover:underline">
           Create an account
         </Link>
