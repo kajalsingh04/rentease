@@ -97,7 +97,7 @@ export default function Home() {
               Rent furniture and appliances without spending a fortune.
             </p>
             <Link to="/products" className="btn btn-gold">
-              Explore Products
+              Explore Products.
               <Icon name="arrow" size={18} />
             </Link>
           </div>
