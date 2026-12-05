@@ -97,7 +97,7 @@ export default function Home() {
               Rent furniture and appliances without spending a fortune.
             </p>
             <Link to="/products" className="btn btn-gold">
-              Explore Products.
+              Explore Products
               <Icon name="arrow" size={18} />
             </Link>
           </div>
@@ -147,7 +147,7 @@ export default function Home() {
           <Link to="/products" className="text-sm font-medium text-brand hover:underline">View All →</Link>
         </div>
 
-        {loading && <p>Loading products...</p>}
+        {loading && <p>Loading products....</p>}
         {error && <p className="text-red-600">{error}</p>}
         {!loading && !error && products.length === 0 && <p className="text-gray-500">No products yet.</p>}
 

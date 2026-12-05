@@ -108,7 +108,7 @@ export default function Products() {
         </div>
       )}
 
-      {loading && <p>Loading products...</p>}
+      {loading && <p>Loading products....</p>}
       {error && <p className="text-red-600">{error}</p>}
       {!loading && !error && (
         <p className="text-sm text-gray-500 mb-4">
